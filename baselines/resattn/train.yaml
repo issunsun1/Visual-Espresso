@@ -1,0 +1,55 @@
+# LLaVA-OneVision-1.5-8B · ResAttn · LLaVA-1.5 Mix 665K
+# LLaMA-Factory SFT recipe. Replace the /path/to/... placeholders before training.
+
+model_name_or_path: /path/to/LLaVA-OneVision-1.5-8B
+trust_remote_code: true
+flash_attn: sdpa
+disable_gradient_checkpointing: false
+use_reentrant_gc: false
+use_kv_cache: false
+image_min_pixels: 3136
+image_max_pixels: 262144
+
+stage: sft
+do_train: true
+finetuning_type: lora
+lora_rank: 32
+lora_alpha: 64
+lora_dropout: 0.05
+lora_target: q_proj,k_proj,v_proj,o_proj,gate_proj,up_proj,down_proj
+additional_target: model.language_model.resattn  # trained in full and saved with the LoRA weights
+freeze_vision_tower: true
+freeze_multi_modal_projector: true
+freeze_language_model: false
+
+dataset_dir: /path/to/dataset_dir  # contains dataset_info.json registering llava_v1_5_mix665k
+dataset: llava_v1_5_mix665k
+media_dir: /path/to/images
+template: qwen2_vl
+cutoff_len: 4096
+packing: false
+train_on_prompt: false
+mask_history: false
+preprocessing_num_workers: 4
+dataloader_num_workers: 2
+
+output_dir: outputs/resattn
+overwrite_output_dir: false
+logging_steps: 10
+save_strategy: steps
+save_steps: 2000
+save_total_limit: 2
+save_safetensors: true
+report_to: none
+
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 8
+learning_rate: 5.0e-5
+num_train_epochs: 1.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.03
+weight_decay: 0.0
+max_grad_norm: 0.5
+bf16: true
+ddp_find_unused_parameters: true
+seed: 42
